@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moonshot — Pauline & Robin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:      #0e1a24;
+    --ink-soft: #2c3e4d;
+    --sea:      #1a4a6b;
+    --sea-mid:  #2a6a9b;
+    --horizon:  #c8dde8;
+    --sand:     #f0e8d8;
+    --gold:     #c4923a;
+    --coral:    #d4614a;
+    --foam:     #f7f3ee;
+    --white:    #ffffff;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-mono:  'DM Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-serif);
+    background: var(--ink);
+    color: var(--sand);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed; width: 10px; height: 10px;
+    background: var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+  }
+  .cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1px solid rgba(196,146,58,0.5); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: linear-gradient(to bottom, rgba(14,26,36,0.95), transparent);
+  }
+  .nav-logo {
+    font-family: var(--font-serif);
+    font-size: 1.1rem; font-weight: 300; letter-spacing: 0.15em;
+    color: var(--sand); text-decoration: none; text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 300;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--horizon); text-decoration: none; transition: color 0.25s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* HERO */
+  #hero {
+    position: relative; height: 100vh; min-height: 600px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 80%, rgba(26,74,107,0.55) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(42,106,155,0.2) 0%, transparent 60%),
+      linear-gradient(180deg, #0e1a24 0%, #0a1520 60%, #071018 100%);
+  }
+  .waves-container {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 260px; overflow: hidden;
+  }
+  .wave {
+    position: absolute; bottom: 0; left: -10%; width: 120%;
+    border-radius: 50% 50% 0 0; animation: wave-anim linear infinite;
+  }
+  .wave-1 { height: 90px; background: rgba(26,74,107,0.35); animation-duration: 9s; }
+  .wave-2 { height: 70px; background: rgba(26,74,107,0.25); animation-duration: 13s; animation-delay: -4s; }
+  .wave-3 { height: 50px; background: rgba(26,74,107,0.2); animation-duration: 7s; animation-delay: -2s; }
+  @keyframes wave-anim {
+    0%   { transform: translateX(0) scaleY(1); }
+    50%  { transform: translateX(-5%) scaleY(1.08); }
+    100% { transform: translateX(0) scaleY(1); }
+  }
+  .stars { position: absolute; inset: 0; pointer-events: none; }
+  .star {
+    position: absolute; background: var(--white); border-radius: 50%;
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; } 50% { opacity: 0.9; }
+  }
+  .sailboat {
+    position: absolute; bottom: 110px;
+    animation: sail 18s ease-in-out infinite; opacity: 0.85;
+  }
+  @keyframes sail {
+    0%, 100% { transform: translateX(-120px) rotate(-1.5deg); }
+    50%       { transform: translateX(120px) rotate(1.5deg); }
+  }
+  .hero-content {
+    position: relative; z-index: 2; text-align: center;
+    animation: hero-in 1.4s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes hero-in {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-eyebrow {
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 300;
+    letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold);
+    margin-bottom: 20px; animation: hero-in 1.4s 0.1s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-title {
+    font-size: clamp(4rem, 10vw, 9rem); font-weight: 300; line-height: 0.9;
+    letter-spacing: -0.02em; color: var(--white);
+    animation: hero-in 1.4s 0.2s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); display: block; }
+  .hero-sub {
+    margin-top: 28px; font-size: 1.15rem; font-weight: 300;
+    color: var(--horizon); letter-spacing: 0.04em;
+    animation: hero-in 1.4s 0.35s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-sub span { color: var(--gold); }
+  .hero-scroll {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--horizon); opacity: 0.6;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    animation: hero-in 1.4s 0.8s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-scroll::after {
+    content: ''; width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: line-grow 2s ease-in-out infinite;
+  }
+  @keyframes line-grow {
+    0%, 100% { transform: scaleY(0.4); opacity: 0.4; }
+    50%       { transform: scaleY(1); opacity: 1; }
+  }
+
+  /* SECTIONS COMMON */
+  section { padding: 100px 48px; max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-family: var(--font-mono); font-size: 0.65rem; font-weight: 300;
+    letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold);
+    margin-bottom: 16px; opacity: 0.85;
+  }
+  .section-title {
+    font-size: clamp(2.2rem, 4vw, 3.4rem); font-weight: 300; line-height: 1.1;
+    color: var(--white); margin-bottom: 56px;
+  }
+  .section-title em { font-style: italic; color: var(--horizon); }
+
+  .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1),
+                transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 32px; border-left: 1px solid rgba(196,146,58,0.25); }
+  .tl-item { position: relative; padding: 0 0 52px 40px; cursor: default; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-dot {
+    position: absolute; left: -37px; top: 6px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--ink); border: 1.5px solid var(--gold);
+    transition: background 0.25s, transform 0.25s;
+  }
+  .tl-item:hover .tl-dot { background: var(--gold); transform: scale(1.4); }
+  .tl-year {
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.15em;
+    color: var(--gold); margin-bottom: 8px; text-transform: uppercase;
+  }
+  .tl-text { font-size: 1.05rem; font-weight: 300; color: var(--sand); line-height: 1.6; }
+  .tl-detail {
+    margin-top: 10px; font-family: var(--font-mono); font-size: 0.72rem;
+    color: var(--horizon); opacity: 0.75; line-height: 1.7;
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.16,1,0.3,1), opacity 0.4s;
+  }
+  .tl-item:hover .tl-detail { max-height: 200px; opacity: 1; }
+
+  /* VOILIER */
+  .boat-section {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;
+  }
+  @media (max-width: 768px) { .boat-section { grid-template-columns: 1fr; gap: 48px; } }
+  .stat-list { display: flex; flex-direction: column; gap: 0; }
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 0; border-bottom: 1px solid rgba(200,221,232,0.08);
+  }
+  .stat-row:first-child { border-top: 1px solid rgba(200,221,232,0.08); }
+  .stat-key { font-size: 0.88rem; font-weight: 300; color: var(--horizon); opacity: 0.8; }
+  .stat-val { font-family: var(--font-mono); font-size: 0.82rem; color: var(--gold); text-align: right; }
+
+  /* FORMATIONS */
+  .formations-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;
+  }
+  .formation-block {
+    padding: 28px; background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(200,221,232,0.08); border-radius: 2px;
+    transition: border-color 0.3s;
+  }
+  .formation-block:hover { border-color: rgba(196,146,58,0.3); }
+  .fb-title {
+    font-size: 1rem; font-weight: 300; color: var(--white); margin-bottom: 18px;
+    padding-bottom: 14px; border-bottom: 1px solid rgba(200,221,232,0.08);
+  }
+  .fb-items { display: flex; flex-direction: column; gap: 10px; }
+  .fb-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; }
+  .fb-name { color: var(--sand); font-weight: 300; }
+  .fb-cost { font-family: var(--font-mono); font-size: 0.72rem; color: var(--gold); }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 14px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 14px 18px; background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(200,221,232,0.06); border-radius: 2px;
+    cursor: pointer; transition: border-color 0.25s, background 0.25s; user-select: none;
+  }
+  .check-item.done { background: rgba(196,146,58,0.06); border-color: rgba(196,146,58,0.25); }
+  .check-item:hover { border-color: rgba(196,146,58,0.2); }
+  .check-box {
+    width: 18px; height: 18px; flex-shrink: 0;
+    border: 1.5px solid rgba(200,221,232,0.3); border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.25s, background 0.25s; margin-top: 1px;
+  }
+  .check-item.done .check-box { background: var(--gold); border-color: var(--gold); }
+  .check-box svg { opacity: 0; transition: opacity 0.2s; }
+  .check-item.done .check-box svg { opacity: 1; }
+  .check-text { font-size: 0.9rem; font-weight: 300; color: var(--sand); line-height: 1.5; }
+  .check-item.done .check-text { color: var(--horizon); text-decoration: line-through; opacity: 0.6; }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 60px 24px 80px;
+    border-top: 1px solid rgba(200,221,232,0.07);
+  }
+  footer em {
+    font-style: italic; font-family: var(--font-serif); font-size: 1.4rem;
+    display: block; margin-bottom: 16px; color: var(--gold); opacity: 0.8;
+  }
+  footer p {
+    font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--horizon); opacity: 0.4;
+  }
+
+  /* FULL-WIDTH WRAPPER */
+  .full-w { max-width: 100%; padding: 100px 48px; }
+  .inner { max-width: 1200px; margin: 0 auto; }
+
+  @media (max-width: 640px) {
+    nav { padding: 16px 20px; }
+    .nav-links { gap: 16px; }
+    section, .full-w { padding: 72px 20px; }
+    .hero-title { font-size: 3.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">Moonshot</a>
+  <ul class="nav-links">
+    <li><a href="#timeline">Chronologie</a></li>
+    <li><a href="#voilier">Voilier</a></li>
+    <li><a href="#formations">Formations</a></li>
+    <li><a href="#checklist">Checklist</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="max-width:100%; padding:0;">
+  <div class="hero-bg"></div>
+  <div class="stars" id="stars"></div>
+  <div class="waves-container">
+    <div class="wave wave-1"></div>
+    <div class="wave wave-2"></div>
+    <div class="wave wave-3"></div>
+  </div>
+
+  <div class="sailboat">
+    <svg width="90" height="110" viewBox="0 0 90 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="45" y1="100" x2="45" y2="10" stroke="rgba(240,232,216,0.7)" stroke-width="1.5"/>
+      <path d="M45 15 L10 90 L45 82 Z" fill="rgba(200,221,232,0.18)" stroke="rgba(200,221,232,0.35)" stroke-width="1"/>
+      <path d="M45 25 L80 85 L45 82 Z" fill="rgba(196,146,58,0.15)" stroke="rgba(196,146,58,0.3)" stroke-width="1"/>
+      <ellipse cx="45" cy="100" rx="32" ry="5" fill="rgba(26,74,107,0.5)"/>
+      <path d="M13 100 Q45 93 77 100" stroke="rgba(200,221,232,0.2)" stroke-width="1" fill="none"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Pauline & Robin · 2031 – 2032</p>
+    <h1 class="hero-title">Notre<em>Moonshot</em></h1>
+    <p class="hero-sub">Un an en voilier en Méditerranée, <span>en famille</span></p>
+  </div>
+  <div class="hero-scroll">Défiler</div>
+</section>
+
+<!-- TIMELINE -->
+<div class="full-w" id="timeline">
+<div class="inner">
+  <p class="section-label reveal">Le plan</p>
+  <h2 class="section-title reveal">Chronologie <em>du projet</em></h2>
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-year">Maintenant · 2026</p>
+      <p class="tl-text">Les fondations</p>
+      <p class="tl-detail">Passer VHF/CRR · Multiplier les navigations sur le voilier familial · Stages Glénans perfectionnement</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-year">2027</p>
+      <p class="tl-text">Montée en compétence</p>
+      <p class="tl-detail">Déménagement Paris 18e · Permis hauturier × 2 · Stage Glénans intensif</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-year">2028</p>
+      <p class="tl-text">Montée en puissance</p>
+      <p class="tl-detail">Stages Glénans hauturier · Début recherche du voilier</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-year">2029 – 2030</p>
+      <p class="tl-text">On prépare le bateau</p>
+      <p class="tl-detail">Achat voilier (38–45 pieds) · Mécanique diesel · Électricité marine · PS-Mer · Météo · Croisière test 2 semaines en famille</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-year">2031 · 1 an avant</p>
+      <p class="tl-text">La dernière ligne droite</p>
+      <p class="tl-detail">Inscription Brune au CNED (CP) · Demande congé sabbatique · Résiliation bail Paris 18e · Armement complet · Passeports · CEAM</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-year">2031 – 2032</p>
+      <p class="tl-text" style="color:var(--gold); font-size:1.2rem;">⛵ On largue les amarres</p>
+      <p class="tl-detail">Méditerranée · France · Corse · Italie · Grèce · Espagne · 12 mois · Brune (6 ans) à bord</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-year">2032 – 2033+</p>
+      <p class="tl-text">Bordeaux, nouvelle vie 🏡</p>
+      <p class="tl-detail">Retour · Location temporaire à Bordeaux · Achat maison à retaper · Retrouver un emploi</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- VOILIER -->
+<div class="full-w" id="voilier">
+<div class="inner">
+  <p class="section-label reveal">L'aventure</p>
+  <h2 class="section-title reveal">Le <em>voilier</em></h2>
+  <div class="boat-section">
+    <div>
+      <p style="font-size:1.05rem; font-weight:300; color:var(--horizon); line-height:1.8; margin-bottom:36px;" class="reveal">
+        Un voilier de 38 à 45 pieds, acheté 2 ans avant le départ pour le dompter.
+        La Méditerranée d'ouest en est — Corse, Italie, Grèce, îles grecques — avec
+        Brune à son CP à bord.
+      </p>
+      <div class="stat-list reveal">
+        <div class="stat-row"><span class="stat-key">Taille voilier</span><span class="stat-val">38–45 pieds</span></div>
+        <div class="stat-row"><span class="stat-key">Durée</span><span class="stat-val">11 mois (congé sabbatique)</span></div>
+        <div class="stat-row"><span class="stat-key">Scolarité Brune</span><span class="stat-val">CNED · CP</span></div>
+        <div class="stat-row"><span class="stat-key">Zones</span><span class="stat-val">France · Corse · Italie · Grèce · Espagne</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="stat-list reveal">
+        <p style="font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); margin-bottom:20px; opacity:0.85;">Ce qu'on va vivre</p>
+        <div class="stat-row"><span class="stat-key">Navigation</span><span class="stat-val">Côtière & hauturière</span></div>
+        <div class="stat-row"><span class="stat-key">Mouillages</span><span class="stat-val">Criques isolées & ports</span></div>
+        <div class="stat-row"><span class="stat-key">Classe à bord</span><span class="stat-val">Brune · CP au fil de l'eau</span></div>
+        <div class="stat-row"><span class="stat-key">Rencontres</span><span class="stat-val">Familles voilières en Méditerranée</span></div>
+        <div class="stat-row" style="border-bottom:none; padding-top:20px;">
+          <span class="stat-key" style="color:var(--white);">L'essentiel</span>
+          <span class="stat-val" style="font-size:1rem;">Liberté & famille</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FORMATIONS -->
+<div class="full-w" id="formations" style="background: rgba(26,74,107,0.06);">
+<div class="inner">
+  <p class="section-label reveal">Se préparer</p>
+  <h2 class="section-title reveal">Formations & <em>compétences</em></h2>
+  <div class="formations-grid">
+    <div class="formation-block reveal">
+      <p class="fb-title">⚓ Permis & licences</p>
+      <div class="fb-items">
+        <div class="fb-item"><span class="fb-name">Permis hauturier × 2</span><span class="fb-cost">~1 100 €</span></div>
+        <div class="fb-item"><span class="fb-name">VHF / CRR × 2</span><span class="fb-cost">~260 €</span></div>
+      </div>
+    </div>
+    <div class="formation-block reveal">
+      <p class="fb-title">🏥 Sécurité maritime</p>
+      <div class="fb-items">
+        <div class="fb-item"><span class="fb-name">PS-Mer × 2</span><span class="fb-cost">~400 €</span></div>
+        <div class="fb-item"><span class="fb-name">PSC1 × 2</span><span class="fb-cost">~160 €</span></div>
+      </div>
+    </div>
+    <div class="formation-block reveal">
+      <p class="fb-title">🔧 Technique</p>
+      <div class="fb-items">
+        <div class="fb-item"><span class="fb-name">Mécanique diesel</span><span class="fb-cost">~350 €</span></div>
+        <div class="fb-item"><span class="fb-name">Électricité marine</span><span class="fb-cost">~350 €</span></div>
+        <div class="fb-item"><span class="fb-name">Météo marine × 2</span><span class="fb-cost">~300 €</span></div>
+      </div>
+    </div>
+    <div class="formation-block reveal">
+      <p class="fb-title">⛵ Stages Glénans</p>
+      <div class="fb-items">
+        <div class="fb-item"><span class="fb-name">Perfectionnement × 2</span><span class="fb-cost">~1 500 €</span></div>
+        <div class="fb-item"><span class="fb-name">Intensif × 2</span><span class="fb-cost">~1 600 €</span></div>
+        <div class="fb-item"><span class="fb-name">Hauturier × 2</span><span class="fb-cost">~1 700 €</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="full-w" id="checklist" style="background: rgba(26,74,107,0.06);">
+<div class="inner">
+  <p class="section-label reveal">À faire</p>
+  <h2 class="section-title reveal">Checklist <em>départ</em></h2>
+  <p style="font-family:var(--font-mono); font-size:0.7rem; color:var(--horizon); opacity:0.6; margin-bottom:32px; letter-spacing:0.08em;" class="reveal">Cliquez pour cocher les étapes accomplies</p>
+  <div class="checklist reveal" id="checklist-items">
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">Passer la licence VHF / CRR maritime (Robin + Pauline)</p>
+    </div>
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">Stage Glénans perfectionnement croisière (Pauline + Robin)</p>
+    </div>
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">Permis hauturier (Robin + Pauline) — vérifier éligibilité CPF</p>
+    </div>
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">Achat voilier 38–45 pieds (2 ans avant le départ)</p>
+    </div>
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">Formations mécanique diesel + électricité marine</p>
+    </div>
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">PS-Mer + PSC1 (secourisme maritime) × 2</p>
+    </div>
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">Croisière test 2 semaines en famille à bord</p>
+    </div>
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">Inscrire Brune au CNED (CP) — 1 an avant le départ</p>
+    </div>
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">Demande congé sabbatique (3 mois avant le départ)</p>
+    </div>
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">Passeports valides × 3 + CEAM + assurance rapatriement</p>
+    </div>
+    <div class="check-item" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#0e1a24" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <p class="check-text">Résiliation bail Paris 18e + domiciliation administrative</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <em>Larguer les amarres.</em>
+  <p>Pauline & Robin · Moonshot 2031–2032 · Méditerranée</p>
+</footer>
+
+<script>
+  /* Cursor */
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top  = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top  = e.clientY + 'px';
+    }, 60);
+  });
+
+  /* Stars */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*70}%; left:${Math.random()*100}%;
+      animation-duration:${2+Math.random()*4}s;
+      animation-delay:${Math.random()*5}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  /* Scroll reveal */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* Checklist */
+  function toggle(el) {
+    el.classList.toggle('done');
+    saveChecklist();
+  }
+  function saveChecklist() {
+    const states = [...document.querySelectorAll('.check-item')].map(el => el.classList.contains('done'));
+    localStorage.setItem('moonshot-checklist', JSON.stringify(states));
+  }
+  function loadChecklist() {
+    const saved = JSON.parse(localStorage.getItem('moonshot-checklist') || '[]');
+    document.querySelectorAll('.check-item').forEach((el, i) => {
+      if (saved[i]) el.classList.add('done');
+    });
+  }
+  loadChecklist();
+</script>
+</body>
+</html>
